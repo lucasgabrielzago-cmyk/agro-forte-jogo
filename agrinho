@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agro Forte, Futuro Sustentável</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        #game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #1b5e20;
+        }
+
+        .status-container {
+            margin: 20px 0;
+        }
+
+        .bar-label {
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .bar-bg {
+            background-color: #eceff1;
+            border-radius: 10px;
+            height: 25px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 50%;
+            transition: width 0.5s ease;
+        }
+
+        #prod-fill { background-color: #ff9800; }
+        #env-fill { background-color: #4caf50; }
+
+        .btn-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: #2e7d32;
+            color: white;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #1b5e20;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #score {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        #game-over {
+            color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <h1>Agro Forte: O Equilíbrio</h1>
+        <p>Mantenha a produção alta e o meio ambiente protegido. Não deixe nenhum dos dois zerar!</p>
+
+        <div class="status-container">
+            <div class="bar-label"><span>Produção Alimenciar</span> <span id="prod-val">50%</span></div>
+            <div class="bar-bg">
+                <div id="prod-fill" class="bar-fill"></div>
+            </div>
+        </div>
+
+        <div class="status-container">
+            <div class="bar-label"><span>Saúde do Meio Ambiente</span> <span id="env-val">50%</span></div>
+            <div class="bar-bg">
+                <div id="env-fill" class="bar-fill"></div>
+            </div>
+        </div>
+
+        <div id="score">Pontuação (Meses Sustentáveis): <span id="score-val">0</span></div>
+
+        <div id="actions" class="btn-container">
+            <button onclick="escolha('agrotoxico')">Usar Defensivo Químico<br><small>(+Prod / -Amb)</small></button>
+            <button onclick="escolha('reflorestar')">Reforestar Áreas<br><small>(-Prod / +Amb)</small></button>
+            <button onclick="escolha('tecnologia')">Drones e IA de Precisão<br><small>(+Prod / =Amb)</small></button>
+            <button onclick="escolha('biologicos')">Defensivos Biológicos<br><small>(=Prod / +Amb)</small></button>
+        </div>
+
+        <div id="game-over" class="hidden">
+            <h2>Fim de Jogo!</h2>
+            <p id="loss-reason"></p>
+            <button onclick="reiniciar()">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        let producao = 50;
+        let ambiente = 50;
+        let pontuacao = 0;
+        let jogoAtivo = true;
+
+        function atualizarInterface() {
+            document.getElementById('prod-fill').style.width = producao + '%';
+            document.getElementById('prod-val').innerText = producao + '%';
+            
+            document.getElementById('env-fill').style.width = ambiente + '%';
+            document.getElementById('env-val').innerText = ambiente + '%';
+
+            document.getElementById('score-val').innerText = pontuacao;
+        }
+
+        function escolha(tipo) {
+            if (!jogoAtivo) return;
+
+            // Consequências das ações do jogador
+            if (tipo === 'agrotoxico') {
+                producao += 20;
+                ambiente -= 25;
+            } else if (tipo === 'reflorestar') {
+                producao -= 15;
+                ambiente += 25;
+            } else if (tipo === 'tecnologia') {
+                producao += 15;
+                ambiente -= 5;
+            } else if (tipo === 'biologicos') {
+                producao -= 5;
+                ambiente += 15;
+            }
+
+            // Consumo natural por turno (o tempo passa)
+            producao -= 5;
+            ambiente -= 5;
+
+            // Limitar entre 0 e 100
+            producao = Math.max(0, Math.min(100, producao));
+            ambiente = Math.max(0, Math.min(100, ambiente));
+
+            pontuacao++;
+            atualizarInterface();
+            verificarFimDeJogo();
+        }
+
+        function verificarFimDeJogo() {
+            let razao = "";
+            if (producao <= 0) {
+                razao = "A produção faliu! Faltou alimento para a população.";
+                jogoAtivo = false;
+            } else if (ambiente <= 0) {
+                razao = "O ecossistema colapsou! Recursos naturais esgotados.";
+                jogoAtivo = false;
+            }
+
+            if (!jogoAtivo) {
+                document.getElementById('actions').classList.add('hidden');
+                document.getElementById('game-over').classList.remove('hidden');
+                document.getElementById('loss-reason').innerText = razao;
+            }
+        }
+
+        function reiniciar() {
+            producao = 50;
+            ambiente = 50;
+            pontuacao = 0;
+            jogoAtivo = true;
+            document.getElementById('actions').classList.remove('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            atualizarInterface();
+        }
+
+        // Inicializa as barras na tela
+        atualizarInterface();
+    </script>
+</body>
+</html>
